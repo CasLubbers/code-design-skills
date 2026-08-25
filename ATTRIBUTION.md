@@ -41,6 +41,25 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
+## Java skills
+
+The seven `java-*` skills are original work written for this repository, targeting Java 21+. They
+follow the same rule catalog as the Python and TypeScript sets, but the text and every example were
+written fresh rather than translated, so the guidance uses records, sealed interfaces, pattern
+matching, `Optional`, and JUnit 5 with AssertJ.
+
+## Go skills
+
+The six `go-*` skills are original work and deliberately do **not** mirror the Clean Code catalog.
+Go has its own idiom, and several Clean Code rules conflict with it directly: short names scaled to
+scope, errors as returned values rather than exceptions, consumer-defined interfaces, and
+"a little copying is better than a little dependency". These skills follow:
+
+- [Effective Go](https://go.dev/doc/effective_go)
+- [Go Code Review Comments](https://go.dev/wiki/CodeReviewComments)
+- [Go Proverbs](https://go-proverbs.github.io/)
+- The standard library as the reference for idiomatic API shape
+
 ## Design patterns skill
 
 The `design-patterns` skill is original work written for this repository. It is not derived from

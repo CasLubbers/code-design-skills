@@ -1,10 +1,10 @@
 {
   "name": "code-design-skills",
-  "description": "Clean Code and Gang of Four design pattern skills for Claude Code, for Python and TypeScript.",
+  "description": "Clean Code, idiomatic Go, and Gang of Four design pattern skills for Claude Code. Python, TypeScript, Java, Go.",
   "version": "1.0.0",
   "author": { "name": "Cas Lubbers", "url": "https://github.com/CasLubbers" },
   "homepage": "https://github.com/CasLubbers/code-design-skills",
   "repository": "https://github.com/CasLubbers/code-design-skills",
   "license": "MIT",
-  "keywords": ["clean-code", "design-patterns", "refactoring", "python", "typescript"]
+  "keywords": ["clean-code", "design-patterns", "refactoring", "python", "typescript", "java", "go", "golang"]
 }

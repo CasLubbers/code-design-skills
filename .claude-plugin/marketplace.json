@@ -9,10 +9,10 @@
     {
       "name": "code-design-skills",
       "source": "./",
-      "description": "15 skills: Clean Code rules for Python and TypeScript, plus Gang of Four design pattern selection and anti-patterns.",
+      "description": "28 skills: Clean Code rules for Python and TypeScript, plus Gang of Four design pattern selection and anti-patterns.",
       "version": "1.0.0",
       "category": "code-quality",
-      "keywords": ["clean-code", "design-patterns", "refactoring", "python", "typescript"]
+      "keywords": ["clean-code", "design-patterns", "refactoring", "python", "typescript", "java", "go", "golang"]
     }
   ]
 }
