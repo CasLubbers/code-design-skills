@@ -1,6 +1,6 @@
 ---
 name: java-clean-general
-description: Enforces general code quality in Java 21+ — DRY, no magic numbers, immutability by default, sealed hierarchies and pattern matching over instanceof chains, encapsulation over getters and setters, and streams used where they clarify. Use when reviewing or refactoring Java for quality, and when the code shows duplication, hardcoded values, long if-else or switch chains on type, mutable shared state, anaemic classes, deep call chains like a.getB().getC().getD(), or clever one-liners.
+description: Enforces general code quality in Java 21+ — DRY, no magic numbers, immutability by default, sealed hierarchies and pattern matching over instanceof chains, encapsulation over getters and setters, and streams used where they clarify. Use when reviewing or refactoring Java for quality, and when the code shows duplication, hardcoded values, long if-else or switch chains on type, mutable shared state, anaemic classes, deep call chains like a.getB().getC().getD(), or clever one-liners. Also trigger on: a class extending another to reuse one method, an override throwing UnsupportedOperationException, a hierarchy three levels deep, an abstract class standing in for a sealed set of cases, or asks like "should this extend or compose", "composition over inheritance".
 ---
 
 # General clean code in Java
@@ -103,6 +103,39 @@ A stream that needs a comment to follow should be a loop. Do not use `forEach` f
 
 Null checks at the edges (`Objects.requireNonNull` in constructors), validation where data enters, empty collections rather than null, and `Optional` for absent return values. Inside a well-guarded core, stop re-checking.
 
+## Composition over inheritance
+
+Inheritance is permanent coupling to a parent's internals. Use it only where the subtype is
+substitutable everywhere the parent is; for reuse, hold a field.
+
+```java
+// Bad — extends to borrow send(), inherits the whole SMTP surface as its own API
+class EmailNotifier extends SmtpClient {
+    void notify(User user, String message) { send(user.email(), message); }
+}
+
+// Good — holds what it needs, exposes only notify
+final class EmailNotifier {
+    private final SmtpClient smtp;
+
+    EmailNotifier(SmtpClient smtp) { this.smtp = smtp; }
+
+    void notify(User user, String message) { smtp.send(user.email(), message); }
+}
+```
+
+The composed version takes a fake `SmtpClient` in tests and can swap transports. Signals you
+extended for the wrong reason: an override that throws `UnsupportedOperationException`, an override
+ignoring parameters the base requires, or a three-deep hierarchy with the behaviour in the middle.
+
+Where subclasses were only ever standing in for a fixed set of cases, a sealed interface plus
+records says it better — and the compiler checks exhaustiveness. Use an interface to share a
+contract, a field to share behaviour, and `abstract class` only for genuine shared state with an
+invariant to protect.
+
 ## Structure
 
-One public class per file, named after the file. Fields private. Methods ordered so callers appear above callees, so the file reads top-down. Keep classes focused — a class needing "and" to describe it is two classes. Prefer composition to inheritance; `final` on a class you do not intend to be extended.
+One public class per file, named after the file. Fields private. Methods ordered so callers appear
+above callees, so the file reads top-down (`java-clean-functions` covers the stepdown rule). Keep
+classes focused — a class needing "and" to describe it is two classes. `final` on a class you do not
+intend to be extended.

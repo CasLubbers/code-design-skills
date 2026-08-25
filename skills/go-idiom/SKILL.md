@@ -106,6 +106,22 @@ type Handler struct {
 
 Prefer a plain field over embedding when you do not want the inner type's methods on your public surface.
 
+## Files read top-down
+
+Put the exported entry points first and the helpers they call below, in call order. A reader opening
+the file meets the package's purpose before its plumbing, and descends one level of abstraction at a
+time.
+
+```go
+// Good — the story first
+func Export(orders []Order) string { ... }
+func serialiseRow(o Order) string  { ... }
+func escapeQuotes(s string) string { ... }
+```
+
+Types go above the methods on them, constructors directly under their type. A function mixing
+orchestration with byte-level detail belongs at two levels at once and cannot be placed — split it.
+
 ## Accept the standard shapes
 
 - Return `(T, error)`, error last, always checked.

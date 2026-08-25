@@ -1,6 +1,6 @@
 ---
 name: ts-clean-functions
-description: Use when writing, fixing, editing, or refactoring TypeScript functions. Enforces Clean Code principles—maximum 3 arguments, single responsibility, no flag parameters. Also trigger on: functions (or React components) with 4+ parameters/props, boolean flag parameters like `isTest`, functions that mutate their parameters (e.g. push to an input array), unused exports or dead helper functions, or asks like "too many props", "split this function", "is this still used".
+description: Use when writing, fixing, editing, or refactoring TypeScript functions. Enforces Clean Code principles—maximum 3 arguments, single responsibility, no flag parameters. Also trigger on: functions (or React components) with 4+ parameters/props, boolean flag parameters like `isTest`, functions that mutate their parameters (e.g. push to an input array), unused exports or dead helper functions, or asks like "too many props", "split this function", "is this still used". Also trigger on: helpers defined above the exported entry point that calls them, a module that has to be read bottom-up, a function mixing orchestration with low-level detail, or asks like "does this read top-down", "stepdown rule", "should this read like a book", "what order should these functions go in".
 ---
 
 # Clean Functions
@@ -85,3 +85,56 @@ function renderProductionPage() {}
 ## F4: Delete Dead Functions
 
 If it's not called, delete it. No "just in case" code. Git preserves history.
+
+## The Stepdown Rule: Code Reads Top-Down
+
+A module should read like a narrative: the highest level of abstraction first, each function
+followed by the ones it calls. The reader descends one level at a time and can stop as soon as
+they know enough.
+
+```typescript
+// Bad - the reader meets escaping details before knowing what the module does
+function escapeQuotes(value: string): string { ... }
+function serialiseRow(row: Row): string { ... }
+export function exportOrders(orders: Order[]): string { ... }  // the point, buried
+
+// Good - exported entry point first, helpers underneath in call order
+export function exportOrders(orders: Order[]): string {
+  return orders.map(serialiseRow).join("\n")
+}
+
+function serialiseRow(row: Row): string {
+  return row.fields.map(escapeQuotes).join(",")
+}
+
+function escapeQuotes(value: string): string {
+  return value.replaceAll('"', '""')
+}
+```
+
+Two consequences follow:
+
+**One level of abstraction per function.** A function mixing orchestration with string escaping has
+no place in the ordering, because it belongs at two levels at once. That is the signal to split it.
+
+```typescript
+// Bad - policy and character-level detail in one breath
+export async function publish(post: Post): Promise<void> {
+  if (post.author.isBanned) return
+  const body = post.body.replace(/\r\n/g, "\n").trim().slice(0, 5000)
+  await db.posts.insert({ body })
+}
+
+// Good - every line is the same size of idea
+export async function publish(post: Post): Promise<void> {
+  if (!isPublishable(post)) return
+  await store(post.author, normalise(post.body))
+}
+```
+
+**Vertical distance tracks relatedness.** Callee directly below caller. Declarations close to first
+use. Exported functions before the module-private helpers they call — a reader opening the file
+sees the public surface first. In a React component, the component comes before its hooks-derived
+helpers, not after.
+
+If a file cannot be ordered this way, it holds more than one responsibility and wants splitting.

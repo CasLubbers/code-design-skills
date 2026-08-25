@@ -32,6 +32,7 @@ The full catalog. For depth on one area use the focused skills: `java-clean-name
 - **F9** No output parameters. Return a new value.
 - **F10** Throw meaningful exceptions, preserve the cause, never swallow.
 - **F11** Delete dead methods.
+- **F12** The stepdown rule: public API first, helpers below in call order, one level of abstraction per method. A class that resists the ordering has more than one responsibility.
 
 ## Comments
 
@@ -55,7 +56,7 @@ The full catalog. For depth on one area use the focused skills: `java-clean-name
 - **G8** Law of Demeter — one dot. `order.shippingCountryCode()`, not `order.getCustomer().getAddress().getCountry().getCode()`.
 - **G9** Streams where they clarify; a loop where a stream needs a comment.
 - **G10** Validate at the boundary, then trust the core.
-- **G11** Composition over inheritance. `final` on classes not designed for extension.
+- **G11** Composition over inheritance — inherit only where the subtype is substitutable, compose for reuse. `final` on classes not designed for extension.
 - **G12** One public class per file, private fields, callers above callees.
 - **G13** Delete dead code — unused fields, unreachable branches, obsolete flags.
 
@@ -88,6 +89,8 @@ The full catalog. For depth on one area use the focused skills: `java-clean-name
 | 6-parameter constructor | a `record` parameter object |
 | `@Disabled` | `@Disabled("PLAT-1182: flaky clock")` |
 | Class of only getters and setters | Behaviour moved onto the class |
+| `class Notifier extends SmtpClient` | `class Notifier` holding an `SmtpClient` |
+| Private helpers above the public method | Public API first, helpers below in call order |
 | Comment explaining a condition | A named method: `isEligible()` |
 
 ## Applying this

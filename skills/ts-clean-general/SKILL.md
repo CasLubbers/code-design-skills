@@ -1,6 +1,6 @@
 ---
 name: ts-clean-general
-description: Use when writing, fixing, editing, or reviewing TypeScript code quality. Enforces Clean Code's core principles—DRY, single responsibility, clear intent, no magic numbers, proper abstractions. Also trigger on: duplicated logic across files or branches (G5), magic numbers or hardcoded strings (G25), long if/else chains that should be union types plus polymorphism (G23), chained property access like `a.b.c.d` or long optional-chain trains (G36), functions juggling multiple responsibilities (G30), clever one-liners whose intent is not obvious (G16).
+description: Use when writing, fixing, editing, or reviewing TypeScript code quality. Enforces Clean Code's core principles—DRY, single responsibility, clear intent, no magic numbers, proper abstractions. Also trigger on: duplicated logic across files or branches (G5), magic numbers or hardcoded strings (G25), long if/else chains that should be union types plus polymorphism (G23), chained property access like `a.b.c.d` or long optional-chain trains (G36), functions juggling multiple responsibilities (G30), clever one-liners whose intent is not obvious (G16). Also trigger on: a class extending another to reuse one method, an override that throws, a hierarchy three levels deep, an abstract class standing in for a union type, or asks like "should this extend or compose", "composition over inheritance".
 ---
 
 # General Clean Code Principles
@@ -120,6 +120,58 @@ const outputDir = context.options.scratchDir.absolutePath;
 const outputDir = context.getScratchDir();
 ```
 
+**Composition Over Inheritance**
+
+Inheritance couples a subclass to its parent's internals forever. Use it only for a genuine
+is-a relationship where the subclass is substitutable everywhere the parent is. For reuse, compose.
+
+```typescript
+// Bad - extends to borrow one method, inherits the entire surface
+class EmailNotifier extends SmtpClient {
+  notify(user: User, message: string) {
+    this.send(user.email, message)
+  }
+}
+
+// Good - holds what it needs
+class EmailNotifier {
+  constructor(private readonly smtp: SmtpClient) {}
+
+  notify(user: User, message: string) {
+    this.smtp.send(user.email, message)
+  }
+}
+```
+
+The composed version takes a fake `SmtpClient` in tests, can swap transports, and exposes only
+`notify`. The extended version makes every `SmtpClient` method part of its own public API.
+
+Signals you extended for the wrong reason: an override that throws, an override ignoring parameters
+the base requires, or a three-deep hierarchy with the real behaviour in the middle.
+
+TypeScript makes the alternatives cheap. Use an `interface` for the contract, and union types where
+subclasses were only ever acting as an enum:
+
+```typescript
+// Bad - a class hierarchy standing in for three shapes
+abstract class Shape { abstract area(): number }
+
+// Good - discriminated union, exhaustively checkable
+type Shape =
+  | { kind: "circle"; radius: number }
+  | { kind: "square"; side: number }
+
+function area(shape: Shape): number {
+  switch (shape.kind) {
+    case "circle": return Math.PI * shape.radius ** 2
+    case "square": return shape.side ** 2
+  }
+}
+```
+
+In React the same rule reads: compose components and extract hooks. There is no component
+inheritance worth having.
+
 ## Enforcement Checklist
 
 When reviewing AI-generated code, verify:
@@ -130,3 +182,5 @@ When reviewing AI-generated code, verify:
 - [ ] No Law of Demeter violations (G36)
 - [ ] Boundary conditions handled (G3)
 - [ ] Dead code removed (G9)
+- [ ] Composition preferred over inheritance
+- [ ] Module reads top-down, callers above callees

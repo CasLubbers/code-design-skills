@@ -13,6 +13,10 @@ Changes made:
 - The non-standard `when_to_use` frontmatter field folded into `description`, which is the field
   Claude Code actually reads when deciding whether to load a skill.
 - Cross-references between skills updated to the prefixed names.
+- Two sections added, because the upstream set does not cover them: the stepdown rule
+  ("code reads top-down") in `py-clean-functions` and `ts-clean-functions`, and composition over
+  inheritance in `py-clean-general` and `ts-clean-general`. Both are reflected in the aggregate
+  skills' rule lists and quick-reference tables.
 - Repackaged as a Claude Code plugin.
 
 Skill bodies are otherwise unmodified. The upstream MIT license text follows.

@@ -23,6 +23,7 @@ Enforces all Clean Code principles from Robert C. Martin's Chapter 17, adapted f
 - F2: No output arguments (return values)
 - F3: No flag arguments (split functions)
 - F4: Delete dead functions
+- Stepdown rule: file reads top-down, callers above callees, one level of abstraction per function
 
 ## General (G1-G36)
 - G1: One language per file
@@ -30,6 +31,7 @@ Enforces all Clean Code principles from Robert C. Martin's Chapter 17, adapted f
 - G3: Handle boundary conditions
 - G4: Don't override safeties
 - G5: DRY - no duplication
+- Composition over inheritance: inherit only for genuine is-a, compose for reuse
 - G6: Consistent abstraction levels
 - G7: Base classes don't know children
 - G8: Minimize public interface
@@ -105,6 +107,8 @@ These adapt the Java-specific rules (J1-J3) to TypeScript conventions:
 | | G25 | Named constants, not magic numbers |
 | | G30 | Functions do one thing |
 | | G36 | Law of Demeter (one dot) |
+| | — | Stepdown rule: code reads top-down |
+| | — | Composition over inheritance |
 | **Names** | N1 | Descriptive names |
 | | N5 | Name length matches scope |
 | **Tests** | T5 | Test boundary conditions |
@@ -123,6 +127,8 @@ These adapt the Java-specific rules (J1-J3) to TypeScript conventions:
 | Deep nesting | Guard clauses, early returns |
 | `obj.a.b.c.value` | `obj.getValue()` |
 | 100+ line function | Split by responsibility |
+| Helpers above the entry point | Exported entry point first, helpers below |
+| `class Notifier extends SmtpClient` | `class Notifier` holding an `SmtpClient` |
 
 ## AI Behavior
 

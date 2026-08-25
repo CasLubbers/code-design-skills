@@ -1,6 +1,6 @@
 ---
 name: py-clean-general
-description: Use when writing, fixing, editing, or reviewing Python code quality. Enforces Clean Code's core principles—DRY, single responsibility, clear intent, no magic numbers, proper abstractions. Also trigger on: duplicated logic across files or branches (G5), magic numbers or hardcoded values (G25), long if/elif chains that should be polymorphism (G23), chained property access like `a.b.c.d` (G36), functions juggling multiple responsibilities (G30), clever one-liners whose intent is not obvious (G16).
+description: Use when writing, fixing, editing, or reviewing Python code quality. Enforces Clean Code's core principles—DRY, single responsibility, clear intent, no magic numbers, proper abstractions. Also trigger on: duplicated logic across files or branches (G5), magic numbers or hardcoded values (G25), long if/elif chains that should be polymorphism (G23), chained property access like `a.b.c.d` (G36), functions juggling multiple responsibilities (G30), clever one-liners whose intent is not obvious (G16). Also trigger on: a class inheriting to reuse one method, an override that raises NotImplementedError, a hierarchy three levels deep, mixins used for code reuse, or asks like "should this inherit or compose", "composition over inheritance", "is this the right base class".
 ---
 
 # General Clean Code Principles
@@ -85,6 +85,47 @@ output_dir = context.options.scratch_dir.absolute_path
 output_dir = context.get_scratch_dir()
 ```
 
+**Composition Over Inheritance**
+
+Inheritance couples a subclass to its parent's internals forever. Use it only for a genuine
+is-a relationship where the subclass is substitutable everywhere the parent is. For reuse, compose.
+
+```python
+# Bad - inherits to borrow behaviour, and drags in everything else
+class EmailNotifier(SMTPClient):
+    def notify(self, user, message):
+        self.send(user.email, message)   # now coupled to every SMTPClient method
+
+# Good - holds what it needs
+class EmailNotifier:
+    def __init__(self, smtp: SMTPClient) -> None:
+        self._smtp = smtp
+
+    def notify(self, user: User, message: str) -> None:
+        self._smtp.send(user.email, message)
+```
+
+The composed version can be tested with a fake `SMTPClient`, can swap transports, and exposes only
+`notify`. The inherited version exposes SMTP's whole surface as part of its own API.
+
+Signals you inherited for the wrong reason: the subclass overrides a method to raise
+`NotImplementedError`, ignores parameters the parent requires, or the hierarchy is three deep and
+the behaviour lives in the middle layer.
+
+```python
+# Bad - a square is not substitutable for a rectangle
+class Square(Rectangle):
+    def set_width(self, w): self._w = self._h = w   # breaks every caller of Rectangle
+
+# Good - share the contract, not the implementation
+class Shape(Protocol):
+    def area(self) -> float: ...
+```
+
+Prefer a `Protocol` for the shared contract, and a plain attribute for the shared behaviour. Mixins
+are inheritance too — the same test applies. Where a subclass adds no behaviour, a dataclass field
+or a function argument is enough.
+
 ## Enforcement Checklist
 
 When reviewing AI-generated code, verify:
@@ -95,3 +136,5 @@ When reviewing AI-generated code, verify:
 - [ ] No Law of Demeter violations (G36)
 - [ ] Boundary conditions handled (G3)
 - [ ] Dead code removed (G9)
+- [ ] Composition preferred over inheritance
+- [ ] Module reads top-down, callers above callees

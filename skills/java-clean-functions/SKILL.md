@@ -1,6 +1,6 @@
 ---
 name: java-clean-functions
-description: Enforces method design in Java 21+ — small methods that do one thing, at most three parameters, no boolean flag arguments, no null returns or arguments, and command-query separation. Use when writing or refactoring Java methods and constructors, and when the code shows long methods, parameter lists of four or more, boolean flags, deep nesting, output parameters, or methods returning null.
+description: Enforces method design in Java 21+ — small methods that do one thing, at most three parameters, no boolean flag arguments, no null returns or arguments, and command-query separation. Use when writing or refactoring Java methods and constructors, and when the code shows long methods, parameter lists of four or more, boolean flags, deep nesting, output parameters, or methods returning null. Also trigger on: private helpers placed above the public methods that call them, a class that must be read bottom-up, a method mixing orchestration with low-level detail, or asks about the stepdown rule, "should this read like a book", "what order should these methods go in".
 ---
 
 # Clean methods in Java
@@ -29,6 +29,37 @@ public void syncOrders() {
     orderRepository.saveAll(orders);
 }
 ```
+
+## The stepdown rule: the class reads top-down
+
+A class should read like a narrative. Public API first, then the private methods it calls, in call
+order — the reader descends one level of abstraction at a time and stops when they know enough.
+
+```java
+// Good — the story, then the details underneath it
+public final class OrderExporter {
+
+    public String export(List<Order> orders) {
+        return orders.stream().map(this::toRow).collect(joining("\n"));
+    }
+
+    private String toRow(Order order) {
+        return order.fields().stream().map(this::escapeQuotes).collect(joining(","));
+    }
+
+    private String escapeQuotes(String value) {
+        return value.replace("\"", "\"\"");
+    }
+}
+```
+
+Fields at the top, constructors next, then public methods, then the private helpers each one calls.
+A private helper used by two public methods goes below both.
+
+This is why one-level-of-abstraction matters practically: a method mixing orchestration with
+character-level detail cannot be placed in the ordering, because it belongs at two levels at once.
+That is the signal to split it. If a whole class resists the ordering, it has more than one
+responsibility.
 
 ## Three parameters, then stop
 
